@@ -46,6 +46,12 @@ npm run dev             # http://localhost:5173
 
 The service is stateless. The only server state is the in-memory rate limiter, which resets on deploy.
 
+## Static preview on GitHub Pages
+
+`.github/workflows/pages.yml` runs the tests, then `npm run build:pages`, and deploys `dist-pages/` to https://ghought.github.io/how-to-make-internal-software/ on every push to `main`. Pages has no server, so this copy always runs in guided mode and never sees an API key. For live AI, use the Railway deploy.
+
+`build:pages` sets `VITE_BASE=/how-to-make-internal-software/` (rename it if the repo is renamed) and `VITE_STATIC=1`, and copies `index.html` to `404.html` so deep links like `/lesson/3` load.
+
 ## How it's built
 
 ```
