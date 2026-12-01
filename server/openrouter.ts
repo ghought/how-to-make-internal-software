@@ -31,7 +31,6 @@ export async function chatJson(opts: {
   schema: Record<string, unknown>;
   maxTokens: number;
   timeoutMs?: number;
-  temperature?: number;
 }): Promise<unknown> {
   const { key, model, siteUrl } = aiConfig();
   if (!key) throw new AiError('Live AI is not configured on this server.', 'not_configured', 503);
@@ -54,8 +53,10 @@ export async function chatJson(opts: {
       body: JSON.stringify({
         model,
         messages: opts.messages,
-        max_completion_tokens: opts.maxTokens,
-        temperature: opts.temperature ?? 0.2,
+        // max_tokens (not max_completion_tokens) and no temperature: current Claude models on
+        // OpenRouter reject temperature, and require_parameters would otherwise filter out
+        // every provider that lacks a parameter we send.
+        max_tokens: opts.maxTokens,
         response_format: {
           type: 'json_schema',
           json_schema: { name: opts.schemaName, strict: false, schema: opts.schema },
@@ -78,6 +79,7 @@ export async function chatJson(opts: {
   }
   const err = body?.error ?? body?.choices?.[0]?.error;
   if (!res.ok || err) {
+    console.error(`OpenRouter error (${res.status}): ${String(err?.message ?? 'unknown').slice(0, 300)}`);
     const status = res.ok ? Number(err?.code) || 502 : res.status;
     if (status === 429) throw new AiError('The AI service is rate limiting requests. Try again in a minute.', 'rate_limited', 429);
     if (status === 408 || status === 504 || status === 524) throw new AiError('The AI request timed out.', 'timeout', 504);

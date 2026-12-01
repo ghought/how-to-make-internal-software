@@ -260,11 +260,17 @@ export function BuilderPanel() {
   const [busy, setBusy] = useState(false);
   const [match, setMatch] = useState<{ s?: Suggestion; text: string }>();
   const listRef = useRef<HTMLDivElement>(null);
+  const seen = useRef(-1); // only follow new replies, not the history shown on open
   const turns = state.builder.filter((t) => t.lesson === n);
   const lastChange = state.history[state.history.length - 1];
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTo({ top: list.scrollHeight });
+    // The side panel scrolls too; bring the newest reply into view there as well.
+    if (seen.current >= 0 && list.children.length > seen.current) (list.lastElementChild as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+    seen.current = list.children.length;
   }, [turns.length]);
 
   const applySuggestion = (s: Suggestion) => {
@@ -501,8 +507,14 @@ export function TeamPanel() {
   const c = coworkerById(who);
   const convo = state.interviews[who] ?? [];
   const listRef = useRef<HTMLDivElement>(null);
+  const seen = useRef(-1); // only follow new replies, not the history shown on open
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTo({ top: list.scrollHeight });
+    // The side panel scrolls too; bring the newest reply into view there as well.
+    if (seen.current >= 0 && list.children.length > seen.current) (list.lastElementChild as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+    seen.current = list.children.length;
   }, [convo.length, who]);
 
   const push = (turns: { from: 'learner' | 'coworker'; text: string; mode?: 'live' | 'guided'; reveals?: string[] }[]) =>

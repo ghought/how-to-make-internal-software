@@ -31,7 +31,7 @@ npm run dev             # http://localhost:5173
 | Variable | Default | Notes |
 |---|---|---|
 | `OPENROUTER_API_KEY` | (empty) | Server-side only. Without it, the course runs in guided mode. |
-| `OPENROUTER_MODEL` | `anthropic/claude-sonnet-5.5` | Any OpenRouter model that supports structured outputs. |
+| `OPENROUTER_MODEL` | `anthropic/claude-sonnet-5.5` | Any OpenRouter model that supports `response_format` (structured outputs) and `max_tokens`. |
 | `OPENROUTER_SITE_URL` | (empty) | Optional `HTTP-Referer` attribution. |
 | `AI_REQUESTS_PER_MINUTE` | `12` | Per visitor IP, in memory. |
 | `AI_REQUESTS_PER_DAY` | `300` | Per visitor IP, in memory. |
@@ -72,7 +72,7 @@ A workspace has two halves. The **design** is what the learner built. The **run*
 ### How the builder stays safe
 
 1. The learner's request goes to `/api/builder` along with a compact description of their design.
-2. The model must answer with JSON in one of four shapes: `operations`, `clarify`, `no_change`, or `unsupported`.
+2. The model must answer with JSON in one of four shapes: `operations`, `clarify`, `no_change`, or `unsupported`. Operations come back as a JSON string (`operations_json`), not a typed array: a schema covering all 21 operation shapes is too large for providers' structured-output grammars, and an untyped array of objects comes back as empty `{}`.
 3. The server validates operations against the zod schema and dry-runs them on the design. If they fail, it asks the model once to fix them.
 4. The client applies them atomically. The text the learner sees ("Changed: …") comes from the app's own description of what it applied, never from the model.
 5. Nothing the model returns is executed as code. Every change can be undone.
@@ -97,11 +97,18 @@ Run `npm test` after editing. The tests verify that every guided suggestion stil
 
 ## What's verified
 
-- `npm test` runs 38 tests. They cover the $1,470 flawed run, the $630 auto-apply run, the $420-plus-pending review run, approve-exactly-once, the discard rule failing the revision test, sender identity, Lesson 2's FS-22 answer (10 flat vs. 22 modeled), Lesson 4's operator and manager paths, all five Lesson 5 fixtures, Lesson 6's safe retry and the duplicate a bad rule causes, undo, replay history, JSON round-trip and migration, operation validation and atomicity, and all six lesson completion paths.
+- `npm test` runs 42 tests. They cover the $1,470 flawed run, the $630 auto-apply run, the $420-plus-pending review run, approve-exactly-once, the discard rule failing the revision test, sender identity, Lesson 2's FS-22 answer (10 flat vs. 22 modeled), Lesson 4's operator and manager paths, all five Lesson 5 fixtures, Lesson 6's safe retry and the duplicate a bad rule causes, undo, replay history, JSON round-trip and migration, operation validation and atomicity, and all six lesson completion paths.
 - Typecheck and production build pass.
 - The free sample and every lesson were exercised in a browser at desktop and phone widths, in guided mode.
+- Live AI was verified against OpenRouter with `anthropic/claude-sonnet-5.5`, in dev and in the production build:
+  - **Builder:** typed requests produced valid operations (review path, apply path, PDF beside, line items, Slack alert). A vague request got a clarifying question, and "email the customer" was declined with the closest alternative. In the browser, a live-built design ran to $420 with the change pending, and approving it gave $630 and completed the sample.
+  - **Interviews:** answers stayed in character and grounded. Coworkers said "ask Jamie" instead of inventing answers, refused to hand over the solution, and reported valid fact ids that landed in the learner's notes.
+  - **Hints:** these nudge toward the failing check without giving the answer.
+- OpenRouter's error reason is logged server-side (never the key). Learners see a plain message.
 
 ## Known limitations
+
+- Current Claude models on OpenRouter reject `temperature`, so the server doesn't send it. The server sets `provider.require_parameters`, so a model that lacks `response_format` or `max_tokens` will fail with a logged 404 ("No endpoints found that can handle the requested parameters").
 
 - Progress lives in the browser's `localStorage`. Clearing site data resets it, and it doesn't sync across devices.
 - The rate limiter is in memory and per instance.

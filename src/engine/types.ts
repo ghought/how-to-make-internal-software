@@ -13,6 +13,8 @@ export interface Person {
   name: string;
   email: string;
   title?: string;
+  /** Used so live AI refers to people the same way the course text does. */
+  pronouns?: string;
 }
 
 export interface CatalogItem {

@@ -13,10 +13,10 @@ export const company = {
 };
 
 export const people = {
-  rosa: { name: 'Rosa Delgado', email: 'rosa@fernhill.example', title: 'Operations manager' },
-  marcus: { name: 'Marcus Bell', email: 'marcus@fernhill.example', title: 'Sales rep' },
-  jamie: { name: 'Jamie Ng', email: 'jamie@fernhill.example', title: 'Order desk' },
-  dale: { name: 'Dale Okonkwo', email: 'dale@fernhill.example', title: 'Warehouse lead' },
+  rosa: { name: 'Rosa Delgado', email: 'rosa@fernhill.example', title: 'Operations manager', pronouns: 'she/her' },
+  marcus: { name: 'Marcus Bell', email: 'marcus@fernhill.example', title: 'Sales rep', pronouns: 'he/him' },
+  jamie: { name: 'Jamie Ng', email: 'jamie@fernhill.example', title: 'Order desk', pronouns: 'they/them' },
+  dale: { name: 'Dale Okonkwo', email: 'dale@fernhill.example', title: 'Warehouse lead', pronouns: 'he/him' },
 } satisfies Record<string, Person>;
 
 export const catalog: CatalogItem[] = [
