@@ -11,7 +11,11 @@ export class ApiError extends Error {
   }
 }
 
+/** A static build (GitHub Pages) has no server, so it never calls the API and runs in guided mode. */
+export const STATIC_SITE = import.meta.env.VITE_STATIC === '1';
+
 async function post<T>(path: string, body: unknown): Promise<T> {
+  if (STATIC_SITE) throw new ApiError('Live AI isn’t available on this static preview. Guided mode still works.', 'not_configured');
   let res: Response;
   try {
     res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -53,6 +57,7 @@ export function askHint(body: { lesson: number; failing: { label: string; detail
 
 let healthPromise: Promise<{ ai: boolean; model: string | null }> | null = null;
 export function health() {
+  if (STATIC_SITE) return (healthPromise ??= Promise.resolve({ ai: false, model: null }));
   healthPromise ??= fetch('/api/health')
     .then((r) => r.json())
     .catch(() => ({ ai: false, model: null }));

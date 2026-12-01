@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { coworkerById, factNote } from '../../../content/case/coworkers';
-import { askBuilder, askCoworker, askHint, ApiError, useAiAvailable } from '../../api';
+import { askBuilder, askCoworker, askHint, ApiError, STATIC_SITE, useAiAvailable } from '../../api';
 import { section } from '../../course/content';
 import { reference } from '../../course/reference';
 import { lessonConfigs, type Suggestion } from '../../../content/lessons/config';
@@ -347,7 +347,7 @@ export function BuilderPanel() {
       <p className="small muted">
         {ai.ai
           ? 'Describe a change in plain words. The builder turns it into changes this workspace supports, and you can inspect and undo each one.'
-          : 'Live AI isn’t connected, so you’re in guided mode. Pick a suggested change below. Each one makes the same workspace changes the AI builder would.'}
+          : `${STATIC_SITE ? 'This preview has no AI server' : 'Live AI isn’t connected'}, so you’re in guided mode. Pick a suggested change below. Each one makes the same workspace changes the AI builder would.`}
       </p>
 
       <div className="turns" ref={listRef} aria-live="polite">

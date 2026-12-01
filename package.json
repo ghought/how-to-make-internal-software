@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tsx watch --ignore 'src/**' --ignore 'content/**' server/index.ts",
     "build": "vite build && esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist-server/index.js",
+    "build:pages": "VITE_STATIC=1 VITE_BASE=/how-to-make-internal-software/ vite build --outDir dist-pages && cp dist-pages/index.html dist-pages/404.html && touch dist-pages/.nojekyll",
     "start": "NODE_ENV=production node dist-server/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",

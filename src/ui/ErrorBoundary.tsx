@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { href } from '../router';
 
 /** Last-resort screen. Learner progress lives in localStorage, so reloading keeps their work. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { error?: Error }> {
@@ -20,7 +21,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error?: 
             <button className="btn primary" onClick={() => window.location.reload()}>
               Reload
             </button>
-            <a className="btn" href="/">
+            <a className="btn" href={href('/')}>
               Go to the course home
             </a>
           </div>
