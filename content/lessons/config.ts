@@ -74,7 +74,7 @@ export const lessonConfigs: LessonConfig[] = [
     n: 3,
     slug: 'keep-the-pdf',
     scenario: 'l3-pdf',
-    tabs: ['inbox', 'orders', 'review', 'slack', 'activity'],
+    tabs: ['inbox', 'orders', 'review', 'views', 'slack', 'activity'],
     firstTab: 'inbox',
     coworkers: ['rosa', 'marcus'],
     builder: true,
